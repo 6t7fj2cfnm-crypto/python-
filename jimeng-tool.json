@@ -1,0 +1,114 @@
+{
+  "name": "jimeng",
+  "displayName": "即梦AI全能生成",
+  "version": "2.0.0",
+  "description": "即梦AI图片/视频一体化生成 — 支持文生图、图生图、文生视频、图生视频、数字人",
+  "trigger": {
+    "patterns": [
+      "生成.*图",
+      "画一张.*",
+      "生成.*视频",
+      "制作.*动态视频",
+      "文生图",
+      "图生图",
+      "文生视频",
+      "数字人",
+      "即梦.*生成"
+    ]
+  },
+  "execute": {
+    "command": "python",
+    "args": [
+      "{{workspace}}/dreamina/dreamina.py",
+      "{{mode}}",
+      "--prompt",
+      "{{prompt}}",
+      "--ratio",
+      "{{ratio:16:9}}",
+      "--output",
+      "{{output:./dreamina_output}}",
+      "--poll",
+      "{{poll:10}}",
+      "--resolution",
+      "{{resolution:2k}}"
+    ],
+    "extract": {
+      "output": "{{stdout}}",
+      "error": "{{stderr}}"
+    }
+  },
+  "parameters": [
+    {
+      "name": "mode",
+      "type": "string",
+      "enum": ["text2image", "t2i", "image2image", "i2i", "text2video", "t2v", "image2video", "i2v", "omnihuman"],
+      "description": "生成模式：文生图/图生图/文生视频/图生视频/数字人",
+      "required": true
+    },
+    {
+      "name": "prompt",
+      "type": "string",
+      "description": "内容提示词（视频模式可包含 [motion:X] [duration:X] 等控制符）",
+      "required": true
+    },
+    {
+      "name": "ratio",
+      "type": "string",
+      "enum": ["1:1", "4:3", "3:4", "16:9", "9:16", "21:9", "9:21"],
+      "description": "画面比例 (默认: 16:9)",
+      "default": "16:9"
+    },
+    {
+      "name": "resolution",
+      "type": "string",
+      "enum": ["hd", "2k"],
+      "description": "分辨率等级 (hd=基础, 2k=高清)",
+      "default": "2k"
+    },
+    {
+      "name": "seed",
+      "type": "integer",
+      "description": "随机种子，固定后生成结果可复现",
+      "required": false
+    },
+    {
+      "name": "image",
+      "type": "string",
+      "description": "参考图片路径或URL（用于图生图/图生视频/数字人模式）",
+      "required": false
+    },
+    {
+      "name": "audio",
+      "type": "string",
+      "description": "驱动音频路径或URL（用于数字人模式）",
+      "required": false
+    },
+    {
+      "name": "duration",
+      "type": "string",
+      "enum": ["3", "5", "10"],
+      "description": "视频时长（秒），仅视频模式生效",
+      "default": "5"
+    },
+    {
+      "name": "motion",
+      "type": "string",
+      "enum": ["gentle", "natural", "dramatic"],
+      "description": "视频运镜模式：gentle(柔和) natural(自然) dramatic(强烈)",
+      "default": "natural"
+    },
+    {
+      "name": "batch",
+      "type": "integer",
+      "description": "生成数量 (1-4)，仅图片模式",
+      "default": 1,
+      "minimum": 1,
+      "maximum": 4
+    }
+  ],
+  "credentials": {
+    "env_vars": ["VOLC_AK", "VOLC_SK"],
+    "config_file": "~/.dreamina/config.json",
+    "instructions": "需在火山引擎控制台申请 AK/SK: https://console.volcengine.com/iam/keymanage"
+  }
+}
